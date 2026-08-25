@@ -21,6 +21,21 @@
   --nav-h:60px;
   --font-display:'Unbounded',system-ui,sans-serif;
   --font-body:'Manrope',system-ui,sans-serif;
+  color-scheme:light;
+}
+
+/* Тёмный режим — следует системной настройке, переключается сам. */
+@media(prefers-color-scheme:dark){
+  :root{
+    --paper:#0d1120;
+    --card:#1c2a4a;
+    --text:#e6ebf7;
+    --text-soft:#9fb0d6;
+    --line:#33436b;
+    --ok:#5cc98a;
+    --danger:#ef6b52;
+    color-scheme:dark;
+  }
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -239,11 +254,11 @@ button{font:inherit;cursor:pointer}
 .dish-price{font-family:var(--font-display);font-weight:700;font-size:16px;color:var(--text);white-space:nowrap}
 
 .stepper{
-  display:flex;align-items:center;gap:0;border:1.5px solid var(--ink);border-radius:999px;
+  display:flex;align-items:center;gap:0;border:1.5px solid var(--text);border-radius:999px;
   overflow:hidden;height:36px;
 }
 .stepper button{
-  width:34px;height:36px;background:transparent;border:none;color:var(--ink);
+  width:34px;height:36px;background:transparent;border:none;color:var(--text);
   font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;
   line-height:1;
 }
@@ -368,8 +383,8 @@ button{font:inherit;cursor:pointer}
   flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);
   border-radius:var(--radius-sm);padding:11px 12px;font-size:13px;font-weight:600;cursor:pointer;
 }
-.pay-options input{accent-color:var(--ink)}
-.pay-options label:has(input:checked){border-color:var(--ink);background:var(--card)}
+.pay-options input{accent-color:var(--text)}
+.pay-options label:has(input:checked){border-color:var(--text);background:var(--card)}
 
 .submit-btn{
   width:100%;padding:14px;border:none;border-radius:999px;background:var(--ink);color:#fff;
