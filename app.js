@@ -10,20 +10,32 @@ DISHES.forEach(function(d){ BY_ID[d.id] = d; });
 
 var cart = load();
 
+var CUTLERY = window.SHOP_CUTLERY || {base:2, price:100};
+var PERSONS_KEY = 'mysoul-shop-persons-v1';
+var persons = loadPersons();
+
 function load(){
   try { return JSON.parse(localStorage.getItem(CART_KEY)) || {}; }
   catch(e){ return {}; }
 }
 function save(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
 
+function loadPersons(){
+  var v = parseInt(localStorage.getItem(PERSONS_KEY), 10);
+  return (v && v >= CUTLERY.base) ? v : CUTLERY.base;
+}
+function savePersons(){ localStorage.setItem(PERSONS_KEY, String(persons)); }
+function cutleryExtra(){ return Math.max(0, persons - CUTLERY.base) * CUTLERY.price; }
+
 function count(){
   return Object.keys(cart).reduce(function(s,k){ return s + cart[k]; }, 0);
 }
-function total(){
+function itemsTotal(){
   return Object.keys(cart).reduce(function(s,k){
     var d = BY_ID[k]; return d ? s + d.price * cart[k] : s;
   }, 0);
 }
+function grandTotal(){ return itemsTotal() + cutleryExtra(); }
 function fmt(n){ return n.toLocaleString('ru-RU'); }
 
 /* ---------- render dish card steppers ---------- */
@@ -79,7 +91,7 @@ function plural(n, one, few, many){
 }
 
 function renderCartBar(){
-  var c = count(), t = total();
+  var c = count(), t = grandTotal();
   if(c > 0){
     cartBar.classList.add('show');
     cartBarInfo.innerHTML = '<b>'+fmt(t)+' ₽</b><span>'+c+' '+plural(c,'товар','товара','товаров')+'</span>';
@@ -120,7 +132,7 @@ function showView(view){
 document.getElementById('navCartBtn').addEventListener('click', function(){ openSheet('cart'); });
 document.getElementById('cartBarBtn').addEventListener('click', function(){ openSheet('cart'); });
 document.getElementById('sheetClose').addEventListener('click', closeSheet);
-backdrop.addEventListener('click', closeSheet);
+backdrop.addEventListener('click', function(e){ if(e.target === backdrop) closeSheet(); });
 document.getElementById('backToCart').addEventListener('click', function(){ showView('cart'); });
 
 function renderCartList(){
@@ -144,18 +156,45 @@ function renderCartList(){
   list.querySelectorAll('.minus').forEach(function(b){ b.addEventListener('click', function(){ setQty(b.dataset.id, cart[b.dataset.id]-1); }); });
   list.querySelectorAll('.plus').forEach(function(b){ b.addEventListener('click', function(){ setQty(b.dataset.id, cart[b.dataset.id]+1); }); });
 
-  var t = total();
-  document.getElementById('cartTotal').textContent = fmt(t)+' ₽';
+  renderCutlery();
+  document.getElementById('cartTotal').textContent = fmt(grandTotal())+' ₽';
+  var it = itemsTotal();
   var minHint = document.getElementById('minHint');
   var goBtn = document.getElementById('goCheckout');
-  if(t < MIN_ORDER){
+  if(it < MIN_ORDER){
     minHint.hidden = false;
-    minHint.textContent = 'Соберите заказ ещё на '+fmt(MIN_ORDER - t)+' ₽ — минимальная сумма доставки '+fmt(MIN_ORDER)+' ₽.';
+    minHint.textContent = 'Соберите заказ ещё на '+fmt(MIN_ORDER - it)+' ₽ — минимальная сумма доставки '+fmt(MIN_ORDER)+' ₽.';
     goBtn.disabled = true;
   } else {
     minHint.hidden = true;
     goBtn.disabled = false;
   }
+}
+
+function renderCutlery(){
+  var qtyEl = document.getElementById('personsQty');
+  var costEl = document.getElementById('cutleryCost');
+  if(!qtyEl) return;
+  qtyEl.textContent = persons;
+  var extra = cutleryExtra();
+  if(extra > 0){
+    costEl.hidden = false;
+    costEl.textContent = '+'+fmt(extra)+' ₽ за приборы на '+persons+' перс.';
+  } else {
+    costEl.hidden = true;
+  }
+}
+function setPersons(n){
+  persons = Math.max(CUTLERY.base, Math.min(20, n));
+  savePersons();
+  renderCutlery();
+  renderCartBar();
+  document.getElementById('cartTotal').textContent = fmt(grandTotal())+' ₽';
+}
+var personsStepper = document.getElementById('personsStepper');
+if(personsStepper){
+  personsStepper.querySelector('.minus').addEventListener('click', function(){ setPersons(persons-1); });
+  personsStepper.querySelector('.plus').addEventListener('click', function(){ setPersons(persons+1); });
 }
 
 function esc(s){
@@ -177,7 +216,10 @@ form.addEventListener('submit', function(e){
   var payload = {
     at: new Date().toISOString(),
     items: items,
-    total: total(),
+    itemsTotal: itemsTotal(),
+    persons: persons,
+    cutleryExtra: cutleryExtra(),
+    total: grandTotal(),
     name: form.name.value.trim(),
     phone: form.phone.value.trim(),
     address: form.address.value.trim(),
@@ -192,6 +234,7 @@ form.addEventListener('submit', function(e){
     body: JSON.stringify(payload)
   }).then(function(){
     cart = {}; save();
+    persons = CUTLERY.base; savePersons();
     DISHES.forEach(function(d){ renderDishControls(d.id); });
     renderCartBar(); renderCartList();
     msg.hidden = false; msg.classList.add('ok'); msg.textContent = window.SHOP_TXT.success;
@@ -231,6 +274,21 @@ function pick(){
 addEventListener('scroll', pick, {passive:true});
 addEventListener('resize', pick, {passive:true});
 pick();
+
+/* ---------- lightbox ---------- */
+var lightbox = document.getElementById('lightbox');
+var lightboxImg = document.getElementById('lightboxImg');
+document.querySelectorAll('.dish-photo img').forEach(function(img){
+  img.addEventListener('click', function(){
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightbox.classList.add('show');
+  });
+});
+function closeLightbox(){ lightbox.classList.remove('show'); lightboxImg.src=''; }
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', function(e){ if(e.target === lightbox) closeLightbox(); });
+addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeLightbox(); closeSheet(); } });
 
 renderCartBar();
 renderCartList();
