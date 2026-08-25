@@ -10,9 +10,9 @@ DISHES.forEach(function(d){ BY_ID[d.id] = d; });
 
 var cart = load();
 
-var CUTLERY = window.SHOP_CUTLERY || {base:2, price:100};
-var PERSONS_KEY = 'mysoul-shop-persons-v1';
-var persons = loadPersons();
+var CUTLERY = window.SHOP_CUTLERY || {base:2, price:100, items:['palochki','vasabi','imbir']};
+var CUTLERY_KEY = 'mysoul-shop-cutlery-v1';
+var cutleryQty = loadCutlery();
 
 function load(){
   try { return JSON.parse(localStorage.getItem(CART_KEY)) || {}; }
@@ -20,12 +20,21 @@ function load(){
 }
 function save(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
 
-function loadPersons(){
-  var v = parseInt(localStorage.getItem(PERSONS_KEY), 10);
-  return (v && v >= CUTLERY.base) ? v : CUTLERY.base;
+function loadCutlery(){
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(CUTLERY_KEY)) || {}; } catch(e){}
+  var out = {};
+  CUTLERY.items.forEach(function(id){
+    var v = parseInt(saved[id], 10);
+    out[id] = isNaN(v) ? CUTLERY.base : Math.max(0, v);
+  });
+  return out;
 }
-function savePersons(){ localStorage.setItem(PERSONS_KEY, String(persons)); }
-function cutleryExtra(){ return Math.max(0, persons - CUTLERY.base) * CUTLERY.price; }
+function saveCutlery(){ localStorage.setItem(CUTLERY_KEY, JSON.stringify(cutleryQty)); }
+function resetCutlery(){ CUTLERY.items.forEach(function(id){ cutleryQty[id] = CUTLERY.base; }); saveCutlery(); }
+function cutleryExtra(){
+  return CUTLERY.items.reduce(function(s,id){ return s + Math.max(0,(cutleryQty[id]||0) - CUTLERY.base) * CUTLERY.price; }, 0);
+}
 
 function count(){
   return Object.keys(cart).reduce(function(s,k){ return s + cart[k]; }, 0);
@@ -172,30 +181,29 @@ function renderCartList(){
 }
 
 function renderCutlery(){
-  var qtyEl = document.getElementById('personsQty');
-  var costEl = document.getElementById('cutleryCost');
-  if(!qtyEl) return;
-  qtyEl.textContent = persons;
-  var extra = cutleryExtra();
-  if(extra > 0){
-    costEl.hidden = false;
-    costEl.textContent = '+'+fmt(extra)+' ₽ за приборы на '+persons+' перс.';
-  } else {
-    costEl.hidden = true;
-  }
+  CUTLERY.items.forEach(function(id){
+    var qtyEl = document.getElementById('cutleryQty-'+id);
+    var priceEl = document.getElementById('cutleryPrice-'+id);
+    if(!qtyEl) return;
+    var qty = cutleryQty[id] || 0;
+    qtyEl.textContent = qty;
+    var extra = Math.max(0, qty - CUTLERY.base) * CUTLERY.price;
+    priceEl.classList.toggle('extra', extra > 0);
+    priceEl.textContent = qty === 0 ? 'не нужно' : (extra > 0 ? '+'+fmt(extra)+' ₽' : 'бесплатно');
+  });
 }
-function setPersons(n){
-  persons = Math.max(CUTLERY.base, Math.min(20, n));
-  savePersons();
+function setCutleryQty(id, qty){
+  cutleryQty[id] = Math.max(0, Math.min(20, qty));
+  saveCutlery();
   renderCutlery();
   renderCartBar();
   document.getElementById('cartTotal').textContent = fmt(grandTotal())+' ₽';
 }
-var personsStepper = document.getElementById('personsStepper');
-if(personsStepper){
-  personsStepper.querySelector('.minus').addEventListener('click', function(){ setPersons(persons-1); });
-  personsStepper.querySelector('.plus').addEventListener('click', function(){ setPersons(persons+1); });
-}
+document.querySelectorAll('.cutlery-row').forEach(function(row){
+  var id = row.dataset.cutlery;
+  row.querySelector('.minus').addEventListener('click', function(){ setCutleryQty(id, (cutleryQty[id]||0)-1); });
+  row.querySelector('.plus').addEventListener('click', function(){ setCutleryQty(id, (cutleryQty[id]||0)+1); });
+});
 
 function esc(s){
   var d = document.createElement('div'); d.textContent = s; return d.innerHTML;
@@ -213,11 +221,13 @@ form.addEventListener('submit', function(e){
     var d = BY_ID[id];
     return { name: d.name, qty: cart[id], price: d.price };
   });
+  var cutlery = {};
+  CUTLERY.items.forEach(function(id){ cutlery[id] = cutleryQty[id] || 0; });
   var payload = {
     at: new Date().toISOString(),
     items: items,
     itemsTotal: itemsTotal(),
-    persons: persons,
+    cutlery: cutlery,
     cutleryExtra: cutleryExtra(),
     total: grandTotal(),
     name: form.name.value.trim(),
@@ -234,7 +244,7 @@ form.addEventListener('submit', function(e){
     body: JSON.stringify(payload)
   }).then(function(){
     cart = {}; save();
-    persons = CUTLERY.base; savePersons();
+    resetCutlery();
     DISHES.forEach(function(d){ renderDishControls(d.id); });
     renderCartBar(); renderCartList();
     msg.hidden = false; msg.classList.add('ok'); msg.textContent = window.SHOP_TXT.success;
