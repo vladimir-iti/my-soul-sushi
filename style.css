@@ -54,11 +54,16 @@ button{font:inherit;cursor:pointer}
   height:var(--nav-h);padding:0 16px;gap:12px;
 }
 .wordmark{
-  font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.02em;
-  color:#fff;text-decoration:none;display:flex;align-items:baseline;gap:8px;white-space:nowrap;
+  font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.02em;
+  color:#fff;text-decoration:none;display:flex;align-items:center;gap:9px;white-space:nowrap;
+  line-height:1;
 }
 .wordmark b{color:var(--cyan);font-weight:700}
-.wordmark span{font-family:var(--font-body);font-weight:500;font-size:11px;color:#9fb0d6;letter-spacing:.06em;text-transform:uppercase}
+.wordmark span{
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
+  font-family:var(--font-body);font-weight:500;font-size:9.5px;color:#9fb0d6;letter-spacing:.05em;
+}
+.wordmark span em{font-style:normal;text-transform:uppercase;line-height:1}
 .cart-btn{
   position:relative;display:flex;align-items:center;gap:8px;
   background:var(--ink-2);border:1px solid var(--line-dark);color:#fff;
@@ -99,14 +104,14 @@ button{font:inherit;cursor:pointer}
 }
 @media(min-width:960px){
   .hero-grid{grid-template-columns:1fr 1fr;align-items:center;gap:32px}
-  .hero-cook{grid-column:1;grid-row:1}
-  .hero-main{grid-column:2;grid-row:1}
+  .hero-main{grid-column:1;grid-row:1}
+  .hero-cook{grid-column:2;grid-row:1}
 }
 .hero-main{
   display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;
 }
 .hero-cook{padding:4px 0}
-@media(min-width:960px){.hero-cook{padding:0 12px 0 0}}
+@media(min-width:960px){.hero-cook{padding:0 0 0 12px}}
 .hero-word{
   font-family:var(--font-display);font-weight:800;font-size:clamp(40px,12vw,72px);
   line-height:.95;letter-spacing:.01em;margin:0;color:#fff;position:relative;
@@ -116,8 +121,9 @@ button{font:inherit;cursor:pointer}
   text-shadow:0 0 40px rgba(95,214,234,.65),0 0 90px rgba(95,214,234,.35);
 }
 .hero-tagline{
-  font-family:var(--font-display);font-weight:600;font-size:clamp(13px,3vw,16px);
-  letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin:0;
+  font-family:var(--font-display);font-weight:600;font-size:clamp(10px,2.1vw,13px);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:0;
+  white-space:nowrap;
 }
 .collage{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
@@ -173,18 +179,18 @@ button{font:inherit;cursor:pointer}
 /* ---------- How we cook (левая колонка хиро) ---------- */
 .cook-list{display:flex;flex-direction:column}
 .cook-item{
-  padding:16px 0;border-top:1px solid var(--line-dark);
-  position:relative;padding-left:18px;
+  padding:20px 0;border-top:1px solid var(--line-dark);
+  position:relative;padding-left:20px;
 }
 .cook-item:last-child{padding-bottom:0}
 .cook-item::before{
-  content:"";position:absolute;left:0;top:23px;width:7px;height:7px;
+  content:"";position:absolute;left:0;top:27px;width:7px;height:7px;
   border-radius:999px;background:var(--cyan);
 }
 .cook-item h3{
-  font-family:var(--font-display);font-size:15px;font-weight:700;margin:0 0 6px;color:#fff;
+  font-family:var(--font-display);font-size:17px;font-weight:700;margin:0 0 8px;color:#fff;
 }
-.cook-item p{margin:0;color:#aab4cf;font-size:14px;line-height:1.55}
+.cook-item p{margin:0;color:#aab4cf;font-size:16px;line-height:1.6;max-width:44ch}
 
 /* ---------- Menu ---------- */
 .menu{background:var(--paper)}
@@ -197,10 +203,6 @@ button{font:inherit;cursor:pointer}
 .menu-section h2 .cnt{
   font-family:var(--font-body);font-weight:600;font-size:12px;color:var(--text-soft);
   background:var(--line);padding:2px 9px;border-radius:999px;
-}
-.photo-disclaimer{
-  margin:0 0 18px;font-size:12.5px;line-height:1.5;color:var(--text-soft);
-  padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
 }
 .grid{display:grid;grid-template-columns:1fr;gap:14px}
 @media(min-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
@@ -278,7 +280,7 @@ button{font:inherit;cursor:pointer}
 
 /* ---------- Cart bar (mobile-first, sticky) ---------- */
 .cart-bar{
-  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  position:fixed;left:0;right:0;bottom:0;z-index:50;cursor:pointer;
   display:flex;align-items:center;gap:12px;
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:var(--ink);color:#fff;
@@ -335,8 +337,14 @@ button{font:inherit;cursor:pointer}
 .cart-row .remove{color:var(--text-soft);font-size:12px;text-decoration:underline;background:none;border:none;padding:0;margin-top:3px}
 
 .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px;font-family:var(--font-display);font-weight:700;font-size:17px}
-.min-hint{font-size:12.5px;color:var(--danger);margin:0 0 10px}
+.delivery-hint{font-size:12.5px;color:var(--text);font-weight:700;margin:0 0 10px}
+.delivery-hint.free{color:var(--ok)}
 
+.field-label{font-size:12.5px;font-weight:600;color:var(--text-soft);margin:0 0 6px}
+.pickup-note{
+  margin:-4px 0 12px;font-size:13px;color:var(--text-soft);background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;
+}
 .field{display:block;margin:0 0 12px}
 .field span{display:block;font-size:12.5px;font-weight:600;color:var(--text-soft);margin-bottom:5px}
 .field input,.field textarea{
@@ -352,6 +360,7 @@ button{font:inherit;cursor:pointer}
 }
 .cutlery-note{margin:0 0 6px;font-size:12px;line-height:1.5;color:var(--text-soft)}
 .cutlery-row{border-top:1px solid var(--line);padding:10px 0}
+.cutlery-row .sub{font-size:11.5px;color:var(--text-soft);margin-top:1px;line-height:1.3}
 .cutlery-row .price.extra{color:var(--cyan-deep);font-weight:700}
 
 .pay-options{display:flex;gap:8px;margin-bottom:14px}
