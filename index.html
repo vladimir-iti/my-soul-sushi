@@ -23,7 +23,6 @@
       <span class="cart-count" id="navCartCount">0</span>
     </button>
   </div>
-  <div class="chip-nav" id="chipNav"><a href="#sec0">Сеты</a><a href="#sec1">Холодные роллы</a><a href="#sec2">Запечённые и тёплые роллы</a><a href="#sec3">Хот-дог роллы</a><a href="#sec4">Суши и гунканы</a><a href="#sec5">Японская пицца и сендвич</a><a href="#sec6">WOK: лапша и рис</a><a href="#sec7">Закуски и морепродукты</a><a href="#sec8">Снеки и гарниры</a><a href="#sec9">Десерты</a></div>
 </div>
 
 <header class="hero" id="top">
@@ -44,6 +43,14 @@
     </div>
   </div>
 </header>
+
+<div class="sections-row" id="sectionsRow">
+  <button type="button" class="sections-btn" id="sectionsBtn" aria-expanded="false" aria-controls="sectionsMenu">
+    Разделы
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="chev"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="sections-menu" id="sectionsMenu"><a href="#sec0">Сеты</a><a href="#sec1">Холодные роллы</a><a href="#sec2">Запечённые и тёплые роллы</a><a href="#sec3">Хот-дог роллы</a><a href="#sec4">Суши и гунканы</a><a href="#sec5">Японская пицца и сендвич</a><a href="#sec6">WOK: лапша и рис</a><a href="#sec7">Закуски и морепродукты</a><a href="#sec8">Снеки и гарниры</a><a href="#sec9">Десерты</a></div>
+</div>
 
 <main class="section menu">
   <div class="wrap">
@@ -139,7 +146,7 @@
   <div class="dish-photo"><img src="img/set-zapechennyh-makov.jpg" alt="Сет запеченных маков" loading="lazy" width="500" height="500"></div>
   <div class="dish-body">
     <h3 class="dish-name">Сет запеченных маков</h3>
-    <p class="dish-desc">Маки, запечённые под сыром, с начинками на любой вкус — креветка, лосось, копчёная курица, бекон, окунь — рис, нори, соус унаги и кунжут сверху.</p>
+    <p class="dish-desc">Маки, запечённые под сырным соусом, с начинками на любой вкус — креветка, лосось, копчёная курица, бекон, окунь — рис, нори, соус унаги и кунжут сверху.</p>
     <div class="dish-foot">
       <span class="dish-price">1450 ₽</span>
       <button type="button" class="add-btn">В корзину</button>
@@ -1355,7 +1362,7 @@ window.SHOP_DISHES = [{"id": "set-1", "name": "Сет 1", "price": 1600, "photo"
 window.SHOP_ORDER_URL = "";
 window.SHOP_CUTLERY = {"base": 2, "items": [{"id": "priborov", "price": 30}, {"id": "vasabi", "price": 50}, {"id": "imbir", "price": 50}, {"id": "sous", "price": 60}]};
 window.SHOP_DELIVERY = {"freeFrom": 2000, "fee": 200};
-window.SHOP_TXT = {"empty": "Корзина пуста — выберите блюда из меню.", "submit": "Отправить заказ", "submitting": "Отправляем…", "success": "Заказ отправлен! Мы позвоним, чтобы подтвердить детали.", "error": "Не получилось отправить заказ. Проверьте связь и попробуйте ещё раз, или позвоните нам: +7 918 043-57-00", "deliveryFree": "Доставка бесплатно — заказ от 2000 ₽.", "deliveryFee": "Доставка — 200 ₽. От 2000 ₽ — бесплатно.", "pickupFree": "Самовывоз — бесплатно."};
+window.SHOP_TXT = {"empty": "Корзина пуста — выберите блюда из меню.", "emptyCta": "Выбрать", "submit": "Отправить заказ", "submitting": "Отправляем…", "success": "Заказ отправлен! Мы позвоним, чтобы подтвердить детали.", "error": "Не получилось отправить заказ. Проверьте связь и попробуйте ещё раз, или позвоните нам: +7 918 043-57-00", "deliveryFree": "Доставка бесплатно — заказ от 2000 ₽.", "deliveryFee": "Доставка — 200 ₽. От 2000 ₽ — бесплатно.", "pickupFree": "Самовывоз — бесплатно."};
 </script>
 <script src="app.js"></script>
 </body>

@@ -159,10 +159,14 @@ function renderCartList(){
   var list = document.getElementById('cartList');
   var ids = Object.keys(cart);
   if(!ids.length){
-    list.innerHTML = '<p class="sheet-empty">'+window.SHOP_TXT.empty+'</p>';
+    list.classList.add('is-empty');
+    list.innerHTML = '<p class="sheet-empty">'+window.SHOP_TXT.empty+'</p>'
+      + '<button type="button" class="empty-cta" id="emptyCta">'+window.SHOP_TXT.emptyCta+'</button>';
     document.getElementById('cartFooter').hidden = true;
+    document.getElementById('emptyCta').addEventListener('click', closeSheet);
     return;
   }
+  list.classList.remove('is-empty');
   document.getElementById('cartFooter').hidden = false;
   list.innerHTML = ids.map(function(id){
     var d = BY_ID[id]; if(!d) return '';
@@ -326,9 +330,10 @@ form.addEventListener('submit', function(e){
   });
 });
 
-/* ---------- chip nav highlight ---------- */
-var nav = document.getElementById('chipNav');
-var links = nav ? [].slice.call(nav.querySelectorAll('a')) : [];
+/* ---------- sections dropdown ---------- */
+var sectionsBtn = document.getElementById('sectionsBtn');
+var sectionsMenu = document.getElementById('sectionsMenu');
+var links = sectionsMenu ? [].slice.call(sectionsMenu.querySelectorAll('a')) : [];
 var byId = {};
 links.forEach(function(a){ byId[a.getAttribute('href').slice(1)] = a; });
 var heads = [].slice.call(document.querySelectorAll('main h2[id]'));
@@ -337,12 +342,7 @@ function mark(id){
   if(active === id) return;
   active = id;
   links.forEach(function(a){ a.classList.remove('on'); });
-  var a = byId[id]; if(!a) return;
-  a.classList.add('on');
-  var r = a.getBoundingClientRect(), nr = nav.getBoundingClientRect();
-  if(r.left < nr.left+8 || r.right > nr.right-8){
-    nav.scrollTo({left: a.offsetLeft - nav.clientWidth/2 + a.offsetWidth/2, behavior:'smooth'});
-  }
+  var a = byId[id]; if(a) a.classList.add('on');
 }
 function pick(){
   var navH = document.querySelector('.nav').offsetHeight;
@@ -353,6 +353,26 @@ function pick(){
 addEventListener('scroll', pick, {passive:true});
 addEventListener('resize', pick, {passive:true});
 pick();
+
+function openSectionsMenu(){
+  sectionsMenu.classList.add('show');
+  sectionsBtn.classList.add('open');
+  sectionsBtn.setAttribute('aria-expanded', 'true');
+}
+function closeSectionsMenu(){
+  sectionsMenu.classList.remove('show');
+  sectionsBtn.classList.remove('open');
+  sectionsBtn.setAttribute('aria-expanded', 'false');
+}
+sectionsBtn.addEventListener('click', function(){
+  if(sectionsMenu.classList.contains('show')) closeSectionsMenu(); else openSectionsMenu();
+});
+document.addEventListener('click', function(e){
+  if(!sectionsMenu.classList.contains('show')) return;
+  if(sectionsMenu.contains(e.target) || e.target === sectionsBtn || sectionsBtn.contains(e.target)) return;
+  closeSectionsMenu();
+});
+links.forEach(function(a){ a.addEventListener('click', closeSectionsMenu); });
 
 /* ---------- lightbox ---------- */
 var lightbox = document.getElementById('lightbox');
@@ -367,7 +387,7 @@ document.querySelectorAll('.dish-photo img').forEach(function(img){
 function closeLightbox(){ lightbox.classList.remove('show'); lightboxImg.src=''; }
 document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
 lightbox.addEventListener('click', function(e){ if(e.target === lightbox) closeLightbox(); });
-addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeLightbox(); closeSheet(); } });
+addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeLightbox(); closeSheet(); closeSectionsMenu(); } });
 
 renderCartBar();
 renderCartList();
